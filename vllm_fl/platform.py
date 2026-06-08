@@ -1,11 +1,11 @@
 # Copyright (c) 2025 BAAI. All rights reserved.
-# Adapted from https://github.com/vllm-project/vllm/blob/v0.11.0/vllm/platforms/cuda.py
+# Adapted from https://github.com/vllm-project/vllm/blob/v0.20.2/vllm/platforms/cuda.py
 # Below is the original copyright:
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
 
 import os
-from typing import TYPE_CHECKING, Optional, TypeVar
+from typing import TYPE_CHECKING, TypeVar
 from typing_extensions import ParamSpec
 
 import torch
@@ -13,18 +13,19 @@ import torch
 # import custom ops, trigger op registration (CUDA only)
 try:
     import vllm._C  # noqa
+    import vllm._C_stable_libtorch  # noqa
 except (ImportError, OSError):
     pass  # NPU or other platforms may not have vllm._C
 
-from vllm.attention.backends.registry import AttentionBackendEnum
 from vllm.logger import init_logger
 from vllm.platforms import Platform, PlatformEnum
 from vllm.platforms.interface import DeviceCapability
+from vllm.v1.attention.backends.registry import AttentionBackendEnum
 
 if TYPE_CHECKING:
-    from vllm.attention.selector import AttentionSelectorConfig
     from vllm.config import VllmConfig
     from vllm.config.cache import CacheDType
+    from vllm.v1.attention.selector import AttentionSelectorConfig
 else:
     VllmConfig = None
     CacheDType = None
@@ -48,6 +49,13 @@ class PlatformFL(Platform):
     vendor_name = device_info.vendor_name
     device_type = get_device_type(vendor_name)
     device_name = get_device_name(vendor_name)
+    # cuda_alike (nvidia/metax): device_name = vendor_name (not used in torch.device)
+    # non-cuda_alike (iluvatar/ascend): device_name = device_type (used in torch.device)
+    device_name = device_info.vendor_name if (
+        device_info.device_type == "cuda"
+        and device_info.vendor_name not in ("iluvatar", "hygon")
+    ) else device_info.device_type
+    device_type = device_info.device_type
     dispatch_key = device_info.dispatch_key
     torch_device_fn = device_info.torch_device_fn
     ray_device_key: str = "GPU"
@@ -61,12 +69,22 @@ class PlatformFL(Platform):
         """Stateless version of [torch.cuda.is_available][]."""
         if self.vendor_name == "iluvatar":
             return False
+        if self.vendor_name == "musa":
+            return True
+        if self.vendor_name == "hygon":
+            return False
         return self.device_type == "cuda"
 
     def is_cuda(self) -> bool:
         """Stateless version of [torch.cuda.is_available][]."""
+        if self.vendor_name == "musa":
+            return True
         return self.device_type == "cuda" and self.vendor_name == "nvidia"
 
+    def is_musa(self) -> bool:
+        if hasattr(torch, 'musa') and torch.musa.is_available():
+            return True
+        return False
     @property
     def supported_dtypes(self) -> list[torch.dtype]:
         return [torch.bfloat16, torch.float16, torch.float32]
@@ -80,7 +98,7 @@ class PlatformFL(Platform):
 
     @classmethod
     def get_current_memory_usage(
-        cls, device: Optional[torch.types.Device] = None
+        cls, device: torch.types.Device | None = None
     ) -> float:
         cls.torch_device_fn.empty_cache()
         cls.torch_device_fn.reset_peak_memory_stats(device)
@@ -104,7 +122,7 @@ class PlatformFL(Platform):
     ### TODO(lms): change pin_memory depend device
     @classmethod
     def is_pin_memory_available(cls):
-        if cls.device_type in ["cuda", "xpu", "npu"]:
+        if cls.device_type in ["cuda", "xpu", "npu", "musa"]:
             return True
         return False
 
@@ -112,6 +130,9 @@ class PlatformFL(Platform):
     def import_kernels(cls) -> None:
         """Import device-specific kernels."""
         logger.info(f"current vendor_name is: {cls.vendor_name}")
+        # Always load base vLLM C extensions
+        super().import_kernels()
+
         if cls.vendor_name == "metax":
             try:
                 import mcoplib._C  # noqa: F401
@@ -129,6 +150,11 @@ class PlatformFL(Platform):
                 logger.warning(f"Failed to import maca patches: {e}")
 
     @classmethod
+    def import_ir_kernels(cls) -> None:
+        """Import IR kernel modules. OOT platforms override to import their own."""
+        import vllm.kernels  # noqa: F401
+
+    @classmethod
     def check_and_update_config(cls, vllm_config: "VllmConfig") -> None:
         parallel_config = vllm_config.parallel_config
         model_config = vllm_config.model_config
@@ -142,6 +168,9 @@ class PlatformFL(Platform):
             if cls.device_type == "npu":
                 cache_config.block_size = 128
                 logger.info("Setting kv cache block size to 128 for Ascend NPU.")
+            elif cls.device_type == "musa":
+                cache_config.block_size = 64
+                logger.info("Setting kv cache block size to 64 for MUSA.")
             else:
                 cache_config.block_size = 16
 
@@ -198,9 +227,10 @@ class PlatformFL(Platform):
     @classmethod
     def get_attn_backend_cls(
         cls,
-        selected_backend: "AttentionBackendEnum",
+        selected_backend: "AttentionBackendEnum | None",
         attn_selector_config: "AttentionSelectorConfig",
-    ) -> list[str]:
+        num_heads: int | None = None,
+    ) -> str:
         """Get the attention backend class path using the dispatch mechanism."""
         from vllm_fl.dispatch import call_op
 
@@ -234,8 +264,8 @@ class PlatformFL(Platform):
         cls,
         head_size: int,
         dtype: torch.dtype,
-        backend: Optional["AttentionBackendEnum"] = None,
-    ) -> list[str]:
+        backend: "AttentionBackendEnum | None" = None,
+    ) -> "AttentionBackendEnum":
         from vllm_fl.attention.utils import patch_mm_encoder_attention
 
         patch_mm_encoder_attention()
@@ -280,7 +310,7 @@ class PlatformFL(Platform):
 
     @classmethod
     def support_static_graph_mode(cls) -> bool:
-        if cls.vendor_name in ["nvidia", "ascend", "metax"]:
+        if cls.vendor_name in ["nvidia", "ascend", "metax", "hygon"]:
             return True
         return False
 
@@ -319,14 +349,53 @@ class PlatformFL(Platform):
 
     @classmethod
     def use_custom_allreduce(cls) -> bool:
+        if cls.vendor_name == "hygon":
+            return False
         if cls.dist_backend == "flagcx":
             return False
         return True
 
     @classmethod
-    def pre_register_and_update(cls, parser = None) -> None:
+    def pre_register_and_update(cls, parser=None) -> None:
         if cls.device_name == "npu":
             import vllm_fl.dispatch.backends.vendor.ascend
+
+    def supports_fp8(cls) -> bool:
+        if cls.vendor_name == "nvidia":
+            return True
+        return False
+
+    @classmethod
+    def get_device_uuid(cls, device_id: int = 0) -> str:
+        if cls.device_type == "cuda":
+            import pynvml
+            pynvml.nvmlInit()
+            physical_device_id = cls.device_id_to_physical_device_id(device_id)
+            handle = pynvml.nvmlDeviceGetHandleByIndex(physical_device_id)
+            uuid = pynvml.nvmlDeviceGetUUID(handle)
+            pynvml.nvmlShutdown()
+            return uuid
+        elif cls.device_type == "npu":
+            if os.getenv("ASCEND_RT_VISIBLE_DEVICES") is not None:
+                npu_visible_devices = os.environ["ASCEND_RT_VISIBLE_DEVICES"].split(",")
+                return "NPU-" + npu_visible_devices[device_id]
+            return f"NPU-{device_id}"
+        else:
+            return f"{cls.device_type}-{device_id}"
+
+    @classmethod
+    def get_device_total_memory(cls, device_id: int = 0) -> int:
+        return cls.torch_device_fn.get_device_properties(
+            device_id
+        ).total_memory
+
+    @classmethod
+    def use_custom_op_collectives(cls) -> bool:
+        return cls.vendor_name in ("nvidia", "thead")
+
+    @classmethod
+    def num_compute_units(cls, device_id: int = 0) -> int:
+        return cls.torch_device_fn.get_device_properties(device_id).multi_processor_count
 
 
     @classmethod
@@ -334,9 +403,21 @@ class PlatformFL(Platform):
         # TODO(yxa): For NPU/Ascend devices, return None (no capability version like CUDA)
         if cls.device_type == "npu":
             return None
-        # For CUDA devices
+        if cls.device_type == "musa":
+            major, minor = torch.musa.get_device_capability(device_id)
+            return DeviceCapability(major=major, minor=minor)
+        # TODO: For PTPU/Sunrise devices, return None
+        if cls.device_type == "ptpu":
+            return None
         major, minor = torch.cuda.get_device_capability(device_id)
         return DeviceCapability(major=major, minor=minor)
+
+    @classmethod
+    def support_deep_gemm(cls) -> bool:
+        """Currently, only Hopper and Blackwell GPUs are supported."""
+        if cls.device_type == "cuda" and cls.vendor_name == "nvidia":
+            return cls.is_device_capability(90) or cls.is_device_capability_family(100)
+        return False
 
     @classmethod
     def is_fully_connected(cls, physical_device_ids: list[int]) -> bool:
@@ -370,3 +451,23 @@ class PlatformFL(Platform):
             return True
         except:
             return False
+
+    @classmethod
+    def manual_seed_all(cls, seed: int) -> None:
+        """Set RNG seed across all devices for the current platform."""
+        # torch_ptpu.ptpu doesn't have manual_seed_all, implement it manually
+        if hasattr(cls.torch_device_fn, 'manual_seed_all'):
+            cls.torch_device_fn.manual_seed_all(seed)
+        else:
+            # Fallback for devices without manual_seed_all (e.g., ptpu)
+            torch.manual_seed(seed)
+            if hasattr(cls.torch_device_fn, 'device_count') and hasattr(cls.torch_device_fn, '_get_or_create_default_generator'):
+                # Set seed for each device's default generator
+                for device_id in range(cls.torch_device_fn.device_count()):
+                    generator = cls.torch_device_fn._get_or_create_default_generator(device_id)
+                    generator.manual_seed(seed)
+
+    @classmethod
+    def is_integrated_gpu(cls, device_id: int = 0) -> bool:
+        """Returns whether the GPU is an integrated (UMA) device."""
+        return False

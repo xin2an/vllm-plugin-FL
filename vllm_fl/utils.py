@@ -10,7 +10,6 @@ from flag_gems.runtime import backend
 
 _OP_CONFIG: Optional[dict[str, str]] = None
 
-
 # Mapping used by dispatch registration to resolve the current runtime platform
 # into a backend directory under dispatch/backends/vendor.
 #
@@ -25,7 +24,7 @@ _OP_CONFIG: Optional[dict[str, str]] = None
 #   Source: runtime platform detection (current_platform.device_name).
 #
 # Values are normalized to lowercase and matched against available backend
-# subdirectories (for example, cuda/ascend/metax/iluvatar).
+# subdirectories (for example, cuda/ascend/metax/iluvatar/mthreads).
 VENDOR_DEVICE_MAP: dict[str, dict[str, str]] = {
     # Registered backend: vendor/cuda
     "nvidia": {"device_type": "cuda", "device_name": "nvidia"},
@@ -35,6 +34,14 @@ VENDOR_DEVICE_MAP: dict[str, dict[str, str]] = {
     "iluvatar": {"device_type": "cuda", "device_name": "cuda"},
     # Registered backend: vendor/metax
     "metax": {"device_type": "cuda", "device_name": "metax"},
+    # Registered backend: vendor/musa
+    "mthreads": {"device_type": "musa", "device_name": "musa"},
+    # Registered backend: vendor/sunrise
+    "sunrise": {"device_type": "ptpu", "device_name": "ptpu"},
+    # Registered backend: vendor/hygon
+    "hygon": {"device_type": "cuda", "device_name": "cuda"},
+    # Registered backend: vendor/thead (PPU)
+    "thead": {"device_type": "cuda", "device_name": "thead"},
 }
 
 
@@ -203,7 +210,7 @@ _load_op_config_from_env()
 class DeviceInfo:
     def __init__(self):
         self.device = DeviceDetector()
-        self.supported_device = ["nvidia", "ascend", "metax"]
+        self.supported_device = ["nvidia", "ascend", "metax", "mthreads", "sunrise", "thead"]
         backend.set_torch_backend_device_fn(self.device.vendor_name)
 
     @property

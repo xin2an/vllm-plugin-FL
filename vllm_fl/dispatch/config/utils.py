@@ -46,7 +46,7 @@ def get_platform_name() -> str:
     Detect the current hardware platform.
 
     Returns:
-        Platform name string: 'ascend', 'iluvatar', 'cuda', or 'unknown'
+        Platform name string: 'ascend', 'iluvatar', 'musa', 'cuda', or 'unknown'
     """
     try:
         from vllm.platforms import current_platform
@@ -207,7 +207,6 @@ def get_effective_config() -> dict[str, Any]:
 
     # Return empty config
     return {}
-
 
 def get_vendor_device_map() -> dict[str, dict[str, str]]:
     """Load vendor mapping from Python config module.

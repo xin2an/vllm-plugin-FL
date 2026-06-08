@@ -15,7 +15,9 @@ In theory, vllm-plugin-FL can support all models available in vLLM, as long as n
 | Qwen3-4B | Supported | [example](./examples/offline_inference.py) |
 | MiniCPM-o 4.5 | Supported | [example](./examples/minicpm/) |
 | GLM-5 | Supported | [example](./examples/glm_5_offline_inference.py) |
-| Qwen3.5-35B-A3B | Supported | [example](./examples/glm_5_offline_inference.py)  |
+| Qwen3.5-35B-A3B | Supported | [example](./examples/qwen3_5_offline_inference.py)  |
+| BAAI/bge-m3 | Supported | [implementation](./vllm_fl/models/bge_m3.py) |
+| MiniMax-M2.7 | Supported | [implementation](./examples/minimax_m27_offline_inference.py) |
 
 ### Supported Chips
 
@@ -23,18 +25,19 @@ In theory, vllm-plugin-FL can support all models available in vLLM, as long as n
 |-------------|--------|-----------|
 | NVIDIA | Supported | - |
 | Ascend | Supported | - |
-| MetaX | Merging | [PR #90](https://github.com/flagos-ai/vllm-plugin-FL/pull/90) |
+| MetaX | Supported | - |
 | Pingtouge-Zhenwu | Supported | - |
 | Iluvatar | Supported | - |
 | Tsingmicro | Merging | [PR #52](https://github.com/flagos-ai/vllm-plugin-FL/pull/52) |
-| Moore Threads | Merging | [PR #97](https://github.com/flagos-ai/vllm-plugin-FL/pull/97) |
-| Hygon | Merging | [PR #78](https://github.com/flagos-ai/vllm-plugin-FL/pull/78) |
+| Moore Threads | Supported | - |
+| Hygon | Supported | - |
+| Sunrise | Supported | - |
 
 ## Quick Start
 
 ### Setup
 
-1. Install vllm from the official [v0.13.0](https://github.com/vllm-project/vllm/tree/v0.13.0) (optional if the correct version is installed) or from the fork [vllm-FL](https://github.com/flagos-ai/vllm-FL).
+1. Install vllm from the official [v0.20.2](https://github.com/vllm-project/vllm/tree/v0.20.2) (optional if the correct version is installed)
 
 
 2. Install vllm-plugin-FL
@@ -53,7 +56,7 @@ In theory, vllm-plugin-FL can support all models available in vLLM, as long as n
     pip install --no-build-isolation -e .
     ```
 
-3. Install [FlagGems](https://github.com/flagos-ai/FlagGems/blob/master/docs/getting-started.md#quick-installation)
+3. Install [FlagGems](https://flagos-ai.github.io/FlagGems/getting-started/install/)
 
     3.1 Install Build Dependencies
 
@@ -66,10 +69,13 @@ In theory, vllm-plugin-FL can support all models available in vLLM, as long as n
     ```sh
     git clone https://github.com/flagos-ai/FlagGems
     cd FlagGems
+    git checkout v5.0.0
     pip install --no-build-isolation .
     # or editble install
     pip install --no-build-isolation -e .
     ```
+    Note: if on Sunrize platform, depends on FlagGems [PR #2949](https://github.com/flagos-ai/FlagGems/pull/2949)
+          if on Hygon platform, depends on FlagGems [PR #3477](https://github.com/flagos-ai/FlagGems/pull/3477)
 
 4. (Optional) Install [FlagCX](https://github.com/flagos-ai/FlagCX/blob/main/docs/getting_started.md#build-and-installation)
 
