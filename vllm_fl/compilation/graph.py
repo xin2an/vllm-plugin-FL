@@ -246,7 +246,6 @@ class GraphWrapper:
         except (ImportError, RuntimeError):
             pass
 
-        if current_platform.device_type == "npu":
-            current_platform.torch_device_fn.synchronize()
+        current_platform.torch_device_fn.synchronize()
         entry.graph.replay()
         return entry.output

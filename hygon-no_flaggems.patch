@@ -1,0 +1,244 @@
+diff --git a/examples/qwen3_5_offline_inference.py b/examples/qwen3_5_offline_inference.py
+index 3e09a7b..f928d06 100644
+--- a/examples/qwen3_5_offline_inference.py
++++ b/examples/qwen3_5_offline_inference.py
+@@ -18,7 +18,8 @@ ENABLE_MTP = 0
+ 
+ if __name__ == "__main__":
+     prompts = [
+-        "Introduce yourself, please",
++       # "Introduce yourself, please",
++        "test " * 1024,
+     ]
+ 
+     # Create a sampling params object.
+@@ -37,7 +38,7 @@ if __name__ == "__main__":
+         pipeline_parallel_size=1,
+         max_model_len = 8192,
+         gpu_memory_utilization = 0.95,
+-        enforce_eager=True,
++        enforce_eager=False,
+         speculative_config=speculative_config,
+         disable_custom_all_reduce=True
+     )
+diff --git a/vllm_fl/ops/custom_ops.py b/vllm_fl/ops/custom_ops.py
+index 4b51221..3a2f408 100644
+--- a/vllm_fl/ops/custom_ops.py
++++ b/vllm_fl/ops/custom_ops.py
+@@ -73,9 +73,9 @@ def register_oot_ops(whitelist: Optional[List[str]] = None) -> None:
+             continue
+ 
+         # unquantized_fused_moe_method only registers when use_flaggems_op is True
+-        if op_name == "unquantized_fused_moe_method" and not use_flaggems_op(op_name):
+-            logger.debug(f"Skipping '{op_name}': use_flaggems_op returned False")
+-            continue
++        # if op_name == "unquantized_fused_moe_method" and not use_flaggems_op(op_name):
++        #     logger.debug(f"Skipping '{op_name}': use_flaggems_op returned False")
++        #     continue
+ 
+         op_cls, registration_name = OOT_OPS[op_name]
+         logger.info(f"Registering oot op: {op_name} as '{registration_name}'")
+diff --git a/vllm_fl/ops/fused_moe/fused_moe_utils.py b/vllm_fl/ops/fused_moe/fused_moe_utils.py
+index eb60b11..1fe2a25 100644
+--- a/vllm_fl/ops/fused_moe/fused_moe_utils.py
++++ b/vllm_fl/ops/fused_moe/fused_moe_utils.py
+@@ -83,7 +83,8 @@ def select_unquantized_moe_backend_oot(moe_config: FusedMoEConfig,
+     if current_platform.is_tpu():
+         return UnquantizedMoeBackend.TPU, None
+     
+-    if current_platform.is_out_of_tree() and use_flaggems():
++    #if current_platform.is_out_of_tree() and use_flaggems():
++    if current_platform.is_out_of_tree():    
+         return UnquantizedMoeBackend.TRITON, TritonExpertsFL
+ 
+     if moe_config.is_lora_enabled:
+diff --git a/vllm_fl/platform.py b/vllm_fl/platform.py
+index ed5d8c6..56adda3 100644
+--- a/vllm_fl/platform.py
++++ b/vllm_fl/platform.py
+@@ -52,7 +52,8 @@ class PlatformFL(Platform):
+     # cuda_alike (nvidia/metax): device_name = vendor_name (not used in torch.device)
+     # non-cuda_alike (iluvatar/ascend): device_name = device_type (used in torch.device)
+     device_name = device_info.vendor_name if (
+-        device_info.device_type == "cuda" and device_info.vendor_name != "iluvatar"
++        device_info.device_type == "cuda"
++        and device_info.vendor_name not in ("iluvatar", "hygon")
+     ) else device_info.device_type
+     device_type = device_info.device_type
+     dispatch_key = device_info.dispatch_key
+@@ -70,6 +71,8 @@ class PlatformFL(Platform):
+             return False
+         if self.vendor_name == "musa":
+             return True
++        # if self.vendor_name == "hygon":
++        #     return False
+         return self.device_type == "cuda"
+ 
+     def is_cuda(self) -> bool:
+@@ -307,7 +310,7 @@ class PlatformFL(Platform):
+ 
+     @classmethod
+     def support_static_graph_mode(cls) -> bool:
+-        if cls.vendor_name in ["nvidia", "ascend", "metax"]:
++        if cls.vendor_name in ["nvidia", "ascend", "metax", "hygon"]:
+             return True
+         return False
+ 
+@@ -346,6 +349,8 @@ class PlatformFL(Platform):
+ 
+     @classmethod
+     def use_custom_allreduce(cls) -> bool:
++        if cls.vendor_name == "hygon":
++            return False
+         if cls.dist_backend == "flagcx":
+             return False
+         return True
+@@ -386,9 +391,7 @@ class PlatformFL(Platform):
+ 
+     @classmethod
+     def use_custom_op_collectives(cls) -> bool:
+-        if cls.vendor_name == "nvidia":
+-            return True
+-        return False
++        return cls.vendor_name in ("nvidia", "thead")
+ 
+     @classmethod
+     def num_compute_units(cls, device_id: int = 0) -> int:
+@@ -405,10 +408,10 @@ class PlatformFL(Platform):
+             return DeviceCapability(major=major, minor=minor)
+         # TODO: For PTPU/Sunrise devices, return None
+         if cls.device_type == "ptpu":
+-            return None        
++            return None
+         major, minor = torch.cuda.get_device_capability(device_id)
+         return DeviceCapability(major=major, minor=minor)
+-    
++
+     @classmethod
+     def support_deep_gemm(cls) -> bool:
+         """Currently, only Hopper and Blackwell GPUs are supported."""
+@@ -452,7 +455,17 @@ class PlatformFL(Platform):
+     @classmethod
+     def manual_seed_all(cls, seed: int) -> None:
+         """Set RNG seed across all devices for the current platform."""
+-        cls.torch_device_fn.manual_seed_all(seed)
++        # torch_ptpu.ptpu doesn't have manual_seed_all, implement it manually
++        if hasattr(cls.torch_device_fn, 'manual_seed_all'):
++            cls.torch_device_fn.manual_seed_all(seed)
++        else:
++            # Fallback for devices without manual_seed_all (e.g., ptpu)
++            torch.manual_seed(seed)
++            if hasattr(cls.torch_device_fn, 'device_count') and hasattr(cls.torch_device_fn, '_get_or_create_default_generator'):
++                # Set seed for each device's default generator
++                for device_id in range(cls.torch_device_fn.device_count()):
++                    generator = cls.torch_device_fn._get_or_create_default_generator(device_id)
++                    generator.manual_seed(seed)
+ 
+     @classmethod
+     def is_integrated_gpu(cls, device_id: int = 0) -> bool:
+diff --git a/vllm_fl/worker/model_runner.py b/vllm_fl/worker/model_runner.py
+index 14a6b52..c42b913 100644
+--- a/vllm_fl/worker/model_runner.py
++++ b/vllm_fl/worker/model_runner.py
+@@ -7,6 +7,7 @@
+ import functools
+ import gc
+ import itertools
++import os
+ import threading
+ import time
+ from collections import defaultdict
+@@ -264,6 +265,12 @@ if TYPE_CHECKING:
+ 
+ logger = init_logger(__name__)
+ 
++
++def _env_enabled(name: str) -> bool:
++    value = os.getenv(name, "")
++    return value.lower() not in ("", "0", "false", "no", "off")
++
++
+ AttnMetadataDict: TypeAlias = dict[str, AttentionMetadata]
+ # list when ubatching is enabled
+ PerLayerAttnMetadata: TypeAlias = list[AttnMetadataDict] | AttnMetadataDict
+@@ -526,6 +533,15 @@ class ModelRunnerFL(
+ 
+         # Async scheduling
+         self.use_async_scheduling = self.scheduler_config.async_scheduling
++        if _env_enabled("VLLM_FL_DEBUG_CUDAGRAPH_RUNTIME"):
++            msg = (
++                "[FL_CUDAGRAPH_RUNTIME_INIT] "
++                f"debug_env={os.getenv('VLLM_FL_DEBUG_CUDAGRAPH_RUNTIME')} "
++                f"use_async_scheduling={self.use_async_scheduling} "
++                f"model_runner_file={__file__}"
++            )
++            logger.info(msg)
++            print(msg, flush=True)
+ 
+         # Sampler
+         self.sampler = Sampler(logprobs_mode=self.model_config.logprobs_mode)
+@@ -3961,6 +3977,64 @@ class ModelRunnerFL(
+                 num_tokens_across_dp,
+             )
+ 
++            if _env_enabled("VLLM_FL_DEBUG_CUDAGRAPH_RUNTIME"):
++                uniform_decode = self._is_uniform_decode(
++                    max_num_scheduled_tokens=max_num_scheduled_tokens,
++                    uniform_decode_query_len=self.uniform_decode_query_len,
++                    num_tokens=num_tokens_unpadded,
++                    num_reqs=num_reqs,
++                )
++                decode_reqs = int(
++                    np.count_nonzero(
++                        num_scheduled_tokens_np == self.uniform_decode_query_len
++                    )
++                )
++                prefill_reqs = int(
++                    np.count_nonzero(
++                        num_scheduled_tokens_np > self.uniform_decode_query_len
++                    )
++                )
++                if uniform_decode:
++                    phase = "decode"
++                elif decode_reqs and prefill_reqs:
++                    phase = "mixed"
++                else:
++                    phase = "prefill"
++                max_capture = self.compilation_config.max_cudagraph_capture_size
++                capture_size_hit = (
++                    max_capture is not None and num_tokens_unpadded <= max_capture
++                )
++                logger.info(
++                    "[FL_CUDAGRAPH_RUNTIME] phase=%s mode=%s "
++                    "total_num_scheduled_tokens=%d max_num_scheduled_tokens=%d "
++                    "num_reqs=%d decode_reqs=%d prefill_reqs=%d "
++                    "max_capture=%s capture_size_hit=%s batch_desc=%s "
++                    "tokens_sample=%s",
++                    phase,
++                    cudagraph_mode.name,
++                    num_tokens_unpadded,
++                    max_num_scheduled_tokens,
++                    num_reqs,
++                    decode_reqs,
++                    prefill_reqs,
++                    max_capture,
++                    capture_size_hit,
++                    batch_desc,
++                    num_scheduled_tokens_np[:16].tolist(),
++                )
++                print(
++                    "[FL_CUDAGRAPH_RUNTIME] "
++                    f"phase={phase} mode={cudagraph_mode.name} "
++                    f"total_num_scheduled_tokens={num_tokens_unpadded} "
++                    f"max_num_scheduled_tokens={max_num_scheduled_tokens} "
++                    f"num_reqs={num_reqs} decode_reqs={decode_reqs} "
++                    f"prefill_reqs={prefill_reqs} max_capture={max_capture} "
++                    f"capture_size_hit={capture_size_hit} "
++                    f"batch_desc={batch_desc} "
++                    f"tokens_sample={num_scheduled_tokens_np[:16].tolist()}",
++                    flush=True,
++                )
++
+             num_tokens_padded = batch_desc.num_tokens
+             num_reqs_padded = (
+                 batch_desc.num_reqs if batch_desc.num_reqs is not None else num_reqs

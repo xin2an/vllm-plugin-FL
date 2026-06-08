@@ -22,6 +22,17 @@ set -e
 # Arguments
 MODEL_PATH=${1:?"Please provide model path, e.g.: ./run_mixed_benchmark.sh /workspace/Qwen3-4B/"}
 SEED=${2:-42}
+TP_SIZE=${3:-2}
+ENABLE_MTP=${4:-0}
+NUM_SPECULATIVE_TOKENS=${5:-1}
+
+EXTRA_VLLM_ARGS=()
+if [ "${ENABLE_MTP}" = "1" ]; then
+    EXTRA_VLLM_ARGS+=(
+        --speculative-config
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":${NUM_SPECULATIVE_TOKENS}}"
+    )
+fi
 
 # Output directory
 OUTPUT_DIR="mixed_bench_results"
@@ -32,6 +43,12 @@ echo "MIXED-LENGTH BENCHMARK FOR VENDOR ACCEPTANCE"
 echo "================================================================================"
 echo "Model: ${MODEL_PATH}"
 echo "Seed: ${SEED}"
+echo "Tensor parallel size: ${TP_SIZE}"
+if [ "${ENABLE_MTP}" = "1" ]; then
+    echo "MTP: enabled, num_speculative_tokens=${NUM_SPECULATIVE_TOKENS}"
+else
+    echo "MTP: disabled"
+fi
 echo "Output directory: ${OUTPUT_DIR}/"
 echo "================================================================================"
 echo ""
@@ -91,12 +108,14 @@ for config in "${TEST_CONFIGS[@]}"; do
 
     vllm bench throughput \
         --model "${MODEL_PATH}" \
+        --tensor-parallel-size "${TP_SIZE}"\
         --input-len "${input_len}" \
         --output-len "${output_len}" \
         --num-prompts "${num_prompts}" \
         --trust-remote-code \
         --dtype auto \
-        --enforce-eager \
+        #--enforce-eager \
+        "${EXTRA_VLLM_ARGS[@]}" \
         --output-json "${output_file}"
 
     echo "Saved: ${output_file}"

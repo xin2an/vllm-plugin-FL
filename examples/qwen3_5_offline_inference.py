@@ -6,23 +6,41 @@
 
 import os
 
+#os.environ["VLLM_PLUGINS"] = ""
+#os.environ["CUDA_VISIBLE_DEVICES"] = "0,1,2,3"
+
 from vllm import LLM, SamplingParams
 
 os.environ["VLLM_ALLOW_LONG_MAX_MODEL_LEN"] = "1"
 
+MODEL_PATH = "/workspace/Qwen3.6-35B-A3B"
+ENABLE_MTP = 0
+
 if __name__ == "__main__":
     prompts = [
-        "Hello, my name is",
+       # "Introduce yourself, please",
+        "test " * 1024,
     ]
 
     # Create a sampling params object.
-    sampling_params = SamplingParams(max_tokens=10, temperature=0.0)
+    sampling_params = SamplingParams(max_tokens=100, temperature=0.0)
+    speculative_config = None
+    if ENABLE_MTP:
+        speculative_config = {
+            "method": "mtp",
+            "num_speculative_tokens": 1,
+        }
+
     # Create an LLM.
     llm = LLM(
-        model="/models/Qwen3.5-397B-A17B",
-        tensor_parallel_size=8,
-        pipeline_parallel_size=2,
+        model=MODEL_PATH,
+        tensor_parallel_size=2,
+        pipeline_parallel_size=1,
+        max_model_len = 8192,
+        gpu_memory_utilization = 0.95,
         enforce_eager=False,
+        speculative_config=speculative_config,
+        disable_custom_all_reduce=True
     )
 
     # Generate texts from the prompts.

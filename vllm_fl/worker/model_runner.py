@@ -7,6 +7,7 @@
 import functools
 import gc
 import itertools
+import os
 import threading
 import time
 from collections import defaultdict
@@ -264,6 +265,12 @@ if TYPE_CHECKING:
 
 logger = init_logger(__name__)
 
+
+def _env_enabled(name: str) -> bool:
+    value = os.getenv(name, "")
+    return value.lower() not in ("", "0", "false", "no", "off")
+
+
 AttnMetadataDict: TypeAlias = dict[str, AttentionMetadata]
 # list when ubatching is enabled
 PerLayerAttnMetadata: TypeAlias = list[AttnMetadataDict] | AttnMetadataDict
@@ -450,6 +457,8 @@ class ModelRunnerFL(
         self.cache_config = vllm_config.cache_config
         self.offload_config = vllm_config.offload_config
         self.compilation_config = vllm_config.compilation_config
+        if self.compilation_config.max_cudagraph_capture_size is None:
+            self.compilation_config.max_cudagraph_capture_size = 0
         self.lora_config = vllm_config.lora_config
         self.load_config = vllm_config.load_config
         self.parallel_config = vllm_config.parallel_config
@@ -524,6 +533,15 @@ class ModelRunnerFL(
 
         # Async scheduling
         self.use_async_scheduling = self.scheduler_config.async_scheduling
+        if _env_enabled("VLLM_FL_DEBUG_CUDAGRAPH_RUNTIME"):
+            msg = (
+                "[FL_CUDAGRAPH_RUNTIME_INIT] "
+                f"debug_env={os.getenv('VLLM_FL_DEBUG_CUDAGRAPH_RUNTIME')} "
+                f"use_async_scheduling={self.use_async_scheduling} "
+                f"model_runner_file={__file__}"
+            )
+            logger.info(msg)
+            print(msg, flush=True)
 
         # Sampler
         self.sampler = Sampler(logprobs_mode=self.model_config.logprobs_mode)
@@ -3958,6 +3976,64 @@ class ModelRunnerFL(
                 should_ubatch,
                 num_tokens_across_dp,
             )
+
+            if _env_enabled("VLLM_FL_DEBUG_CUDAGRAPH_RUNTIME"):
+                uniform_decode = self._is_uniform_decode(
+                    max_num_scheduled_tokens=max_num_scheduled_tokens,
+                    uniform_decode_query_len=self.uniform_decode_query_len,
+                    num_tokens=num_tokens_unpadded,
+                    num_reqs=num_reqs,
+                )
+                decode_reqs = int(
+                    np.count_nonzero(
+                        num_scheduled_tokens_np == self.uniform_decode_query_len
+                    )
+                )
+                prefill_reqs = int(
+                    np.count_nonzero(
+                        num_scheduled_tokens_np > self.uniform_decode_query_len
+                    )
+                )
+                if uniform_decode:
+                    phase = "decode"
+                elif decode_reqs and prefill_reqs:
+                    phase = "mixed"
+                else:
+                    phase = "prefill"
+                max_capture = self.compilation_config.max_cudagraph_capture_size
+                capture_size_hit = (
+                    max_capture is not None and num_tokens_unpadded <= max_capture
+                )
+                logger.info(
+                    "[FL_CUDAGRAPH_RUNTIME] phase=%s mode=%s "
+                    "total_num_scheduled_tokens=%d max_num_scheduled_tokens=%d "
+                    "num_reqs=%d decode_reqs=%d prefill_reqs=%d "
+                    "max_capture=%s capture_size_hit=%s batch_desc=%s "
+                    "tokens_sample=%s",
+                    phase,
+                    cudagraph_mode.name,
+                    num_tokens_unpadded,
+                    max_num_scheduled_tokens,
+                    num_reqs,
+                    decode_reqs,
+                    prefill_reqs,
+                    max_capture,
+                    capture_size_hit,
+                    batch_desc,
+                    num_scheduled_tokens_np[:16].tolist(),
+                )
+                print(
+                    "[FL_CUDAGRAPH_RUNTIME] "
+                    f"phase={phase} mode={cudagraph_mode.name} "
+                    f"total_num_scheduled_tokens={num_tokens_unpadded} "
+                    f"max_num_scheduled_tokens={max_num_scheduled_tokens} "
+                    f"num_reqs={num_reqs} decode_reqs={decode_reqs} "
+                    f"prefill_reqs={prefill_reqs} max_capture={max_capture} "
+                    f"capture_size_hit={capture_size_hit} "
+                    f"batch_desc={batch_desc} "
+                    f"tokens_sample={num_scheduled_tokens_np[:16].tolist()}",
+                    flush=True,
+                )
 
             num_tokens_padded = batch_desc.num_tokens
             num_reqs_padded = (

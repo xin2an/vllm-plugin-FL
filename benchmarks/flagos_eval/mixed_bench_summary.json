@@ -1,0 +1,72 @@
+{
+  "seed": "12",
+  "summary": {
+    "total_samples": 1610,
+    "total_tokens": 8632320,
+    "total_time": 7544.393710433971,
+    "overall_tokens_per_sec": 1144.2032761441674,
+    "overall_req_per_sec": 0.21340349692691066
+  },
+  "results": [
+    {
+      "name": "1k_1k",
+      "input_len": 1024,
+      "output_len": 1024,
+      "num_prompts": 500,
+      "total_tokens": 1024000,
+      "elapsed_time": 1609.5715638510883,
+      "tokens_per_sec": 636.1941419677919,
+      "requests_per_sec": 0.3106416708827109
+    },
+    {
+      "name": "2k_1k",
+      "input_len": 2048,
+      "output_len": 1024,
+      "num_prompts": 300,
+      "total_tokens": 921600,
+      "elapsed_time": 1298.9325422248803,
+      "tokens_per_sec": 709.5056671853296,
+      "requests_per_sec": 0.23095887603689114
+    },
+    {
+      "name": "4k_1k",
+      "input_len": 4096,
+      "output_len": 1024,
+      "num_prompts": 300,
+      "total_tokens": 1536000,
+      "elapsed_time": 1390.6162643060088,
+      "tokens_per_sec": 1104.5462644337367,
+      "requests_per_sec": 0.21573169227221423
+    },
+    {
+      "name": "6k_1k",
+      "input_len": 6144,
+      "output_len": 1024,
+      "num_prompts": 300,
+      "total_tokens": 2150400,
+      "elapsed_time": 1460.7602395331487,
+      "tokens_per_sec": 1472.1101668862896,
+      "requests_per_sec": 0.20537251212141316
+    },
+    {
+      "name": "12k_1k",
+      "input_len": 12288,
+      "output_len": 1024,
+      "num_prompts": 200,
+      "total_tokens": 2662400,
+      "elapsed_time": 1123.4213215250056,
+      "tokens_per_sec": 2369.9033915306895,
+      "requests_per_sec": 0.1780275985224376
+    },
+    {
+      "name": "32k_1k",
+      "input_len": 32768,
+      "output_len": 1024,
+      "num_prompts": 10,
+      "total_tokens": 337920,
+      "elapsed_time": 661.0917789938394,
+      "tokens_per_sec": 511.1544429039845,
+      "requests_per_sec": 0.015126492746921889
+    }
+  ]
+}

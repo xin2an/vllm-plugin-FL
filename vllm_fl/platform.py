@@ -71,8 +71,8 @@ class PlatformFL(Platform):
             return False
         if self.vendor_name == "musa":
             return True
-        if self.vendor_name == "hygon":
-            return False
+        # if self.vendor_name == "hygon":
+        #     return False
         return self.device_type == "cuda"
 
     def is_cuda(self) -> bool:

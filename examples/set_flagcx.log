@@ -1,0 +1,225 @@
+INFO 05-29 06:50:21 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 05-29 06:50:21 [__init__.py:46] - fl -> vllm_fl:register
+INFO 05-29 06:50:21 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 05-29 06:50:25 [__init__.py:238] Platform plugin fl is activated
+FLAGCX_PATH=/workspace/FlagCX/ is set but flagcx torch backend could not be loaded.
+INFO 05-29 06:50:29 [nixl_utils.py:20] Setting UCX_RCACHE_MAX_UNRELEASED to '1024' to avoid a rare memory leak in UCX when using NIXL.
+WARNING 05-29 06:50:29 [nixl_utils.py:34] NIXL is not available
+WARNING 05-29 06:50:29 [nixl_utils.py:44] NIXL agent config is not available
+INFO 05-29 06:50:30 [utils.py:233] non-default args: {'max_model_len': 8192, 'tensor_parallel_size': 2, 'gpu_memory_utilization': 0.95, 'disable_log_stats': True, 'enforce_eager': True, 'disable_custom_all_reduce': True, 'model': '/workspace/Qwen3.6-35B-A3B'}
+INFO 05-29 06:50:30 [model.py:555] Resolved architecture: Qwen3_5MoeForConditionalGeneration
+INFO 05-29 06:50:30 [model.py:1680] Using max model len 8192
+INFO 05-29 06:50:30 [scheduler.py:239] Chunked prefill is enabled with max_num_batched_tokens=8192.
+INFO 05-29 06:50:30 [vllm.py:840] Asynchronous scheduling is enabled.
+WARNING 05-29 06:50:30 [vllm.py:896] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+WARNING 05-29 06:50:30 [vllm.py:914] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+INFO 05-29 06:50:30 [kernel.py:205] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'])
+INFO 05-29 06:50:30 [vllm.py:1089] Cudagraph is disabled under eager mode
+INFO 05-29 06:50:30 [compilation.py:303] Enabled custom fusions: norm_quant, act_quant
+[transformers] `Qwen2VLImageProcessorFast` is deprecated. The `Fast` suffix for image processors has been removed; use `Qwen2VLImageProcessor` instead.
+[transformers] The `use_fast` parameter is deprecated and will be removed in a future version. Use `backend="torchvision"` instead of `use_fast=True`, or `backend="pil"` instead of `use_fast=False`.
+INFO 05-29 06:50:59 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 05-29 06:50:59 [__init__.py:46] - fl -> vllm_fl:register
+INFO 05-29 06:50:59 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 05-29 06:51:03 [__init__.py:238] Platform plugin fl is activated
+FLAGCX_PATH=/workspace/FlagCX/ is set but flagcx torch backend could not be loaded.
+(EngineCore pid=3726537) WARNING 05-29 06:51:08 [nixl_utils.py:34] NIXL is not available
+(EngineCore pid=3726537) WARNING 05-29 06:51:08 [nixl_utils.py:44] NIXL agent config is not available
+(EngineCore pid=3726537) INFO 05-29 06:51:08 [core.py:109] Initializing a V1 LLM engine (v0.20.0) with config: model='/workspace/Qwen3.6-35B-A3B', speculative_config=None, tokenizer='/workspace/Qwen3.6-35B-A3B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=8192, download_dir=None, load_format=auto, tensor_parallel_size=2, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=None, quantization_config=None, enforce_eager=True, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=/workspace/Qwen3.6-35B-A3B, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native']), enable_flashinfer_autotune=True, moe_backend='auto')
+(EngineCore pid=3726537) WARNING 05-29 06:51:08 [multiproc_executor.py:1029] Reducing Torch parallelism from 128 threads to 1 to avoid unnecessary CPU contention. Set OMP_NUM_THREADS in the external environment to tune this value as needed.
+(EngineCore pid=3726537) INFO 05-29 06:51:08 [multiproc_executor.py:139] DP group leader: node_rank=0, node_rank_within_dp=0, master_addr=127.0.0.1, mq_connect_ip=10.212.16.152 (local), world_size=2, local_world_size=2
+INFO 05-29 06:51:25 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 05-29 06:51:25 [__init__.py:46] - fl -> vllm_fl:register
+INFO 05-29 06:51:25 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 05-29 06:51:25 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 05-29 06:51:25 [__init__.py:46] - fl -> vllm_fl:register
+INFO 05-29 06:51:25 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 05-29 06:51:29 [__init__.py:238] Platform plugin fl is activated
+FLAGCX_PATH=/workspace/FlagCX/ is set but flagcx torch backend could not be loaded.
+INFO 05-29 06:51:29 [__init__.py:238] Platform plugin fl is activated
+FLAGCX_PATH=/workspace/FlagCX/ is set but flagcx torch backend could not be loaded.
+WARNING 05-29 06:51:33 [nixl_utils.py:34] NIXL is not available
+WARNING 05-29 06:51:33 [nixl_utils.py:44] NIXL agent config is not available
+[transformers] `Qwen2VLImageProcessorFast` is deprecated. The `Fast` suffix for image processors has been removed; use `Qwen2VLImageProcessor` instead.
+WARNING 05-29 06:51:34 [nixl_utils.py:34] NIXL is not available
+WARNING 05-29 06:51:34 [nixl_utils.py:44] NIXL agent config is not available
+[transformers] `Qwen2VLImageProcessorFast` is deprecated. The `Fast` suffix for image processors has been removed; use `Qwen2VLImageProcessor` instead.
+/usr/local/lib/python3.10/dist-packages/torch/library.py:357: UserWarning: Warning only once for all operators,  other operators may also be overridden.
+  Overriding a previously registered kernel for the same operator and the same dispatch key
+  operator: aten::_assert_async(Tensor self) -> ()
+    registered at /home/pytorch/build/aten/src/ATen/RegisterSchema.cpp:6
+  dispatch key: CUDA
+  previous kernel: registered at /home/pytorch/build/aten/src/ATen/RegisterCPU_2.cpp:1164
+       new kernel: registered at /workspace/vllm-18/FlagGems/src/flag_gems/__init__.py:21 (Triggered internally at /home/pytorch/aten/src/ATen/core/dispatch/OperatorEntry.cpp:208.)
+  self.m.impl(
+(Worker pid=3727089) INFO 05-29 06:51:35 [parallel_state.py:1402] world_size=2 rank=1 local_rank=1 distributed_init_method=tcp://127.0.0.1:49227 backend=nccl
+/usr/local/lib/python3.10/dist-packages/torch/library.py:357: UserWarning: Warning only once for all operators,  other operators may also be overridden.
+  Overriding a previously registered kernel for the same operator and the same dispatch key
+  operator: aten::_assert_async(Tensor self) -> ()
+    registered at /home/pytorch/build/aten/src/ATen/RegisterSchema.cpp:6
+  dispatch key: CUDA
+  previous kernel: registered at /home/pytorch/build/aten/src/ATen/RegisterCPU_2.cpp:1164
+       new kernel: registered at /workspace/vllm-18/FlagGems/src/flag_gems/__init__.py:21 (Triggered internally at /home/pytorch/aten/src/ATen/core/dispatch/OperatorEntry.cpp:208.)
+  self.m.impl(
+(Worker pid=3727088) INFO 05-29 06:51:35 [parallel_state.py:1402] world_size=2 rank=0 local_rank=0 distributed_init_method=tcp://127.0.0.1:49227 backend=nccl
+(Worker pid=3727088) INFO 05-29 06:51:36 [parallel_state.py:1715] rank 0 in world size 2 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank 0, EPLB rank N/A
+(Worker pid=3727088) [transformers] The `use_fast` parameter is deprecated and will be removed in a future version. Use `backend="torchvision"` instead of `use_fast=True`, or `backend="pil"` instead of `use_fast=False`.
+(Worker pid=3727089) [transformers] The `use_fast` parameter is deprecated and will be removed in a future version. Use `backend="torchvision"` instead of `use_fast=True`, or `backend="pil"` instead of `use_fast=False`.
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:46 [mm_encoder_attention.py:230] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) ERROR 05-29 06:51:46 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:46 [gdn_linear_attn.py:153] Using Triton/FLA GDN prefill kernel
+(Worker_TP0 pid=3727088) [2026-05-29 06:51:47] [INFO] [vllm_fl.dispatch.policy] Using custom config from '/workspace/vllm-19/vllm-plugin-FL/vllm_fl/dispatch/config/hygon.yaml'
+(Worker_TP0 pid=3727088) [2026-05-29 06:51:47] [WARNING] [vllm_fl.dispatch] Failed to register Reference operators: 'ReferenceBackend' object has no attribute 'moe_align_block_size'
+(Worker_TP0 pid=3727088) [2026-05-29 06:51:47] [INFO] [vllm_fl.dispatch] Registering vendor backends for current platform: cuda
+(Worker_TP0 pid=3727088) [2026-05-29 06:51:47] [INFO] [vllm_fl.dispatch.manager] OpManager initialized: 10 ops with 20 implementations
+(Worker_TP0 pid=3727088) [2026-05-29 06:51:47] [INFO] [vllm_fl.dispatch.manager] Op 'attention_backend' using 'default.flagos' (kind=flagos, vendor=None)
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:47 [weight_utils.py:904] Filesystem type for checkpoints: NFS. Checkpoint size: 66.97 GiB. Available RAM: 478.88 GiB.
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:47 [weight_utils.py:874] Prefetching checkpoint files into page cache started (in background)
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:   0% Completed | 0/26 [00:00<?, ?it/s]
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:47 [weight_utils.py:851] Prefetching checkpoint files: 10% (2/13)
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:47 [weight_utils.py:851] Prefetching checkpoint files: 20% (3/13)
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:47 [weight_utils.py:851] Prefetching checkpoint files: 30% (4/13)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP1 pid=3727089) ERROR 05-29 06:51:47 [fa_utils.py:164] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/usr/local/lib/python3.10/dist-packages/vllm/vllm_flash_attn/__init__.py)
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:47 [weight_utils.py:851] Prefetching checkpoint files: 40% (6/13)
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:47 [weight_utils.py:851] Prefetching checkpoint files: 50% (7/13)
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:47 [weight_utils.py:851] Prefetching checkpoint files: 60% (8/13)
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:   4% Completed | 1/26 [00:00<00:13,  1.81it/s]
+(Worker_TP1 pid=3727089) [2026-05-29 06:51:48] [INFO] [vllm_fl.dispatch.policy] Using custom config from '/workspace/vllm-19/vllm-plugin-FL/vllm_fl/dispatch/config/hygon.yaml'
+(Worker_TP1 pid=3727089) [2026-05-29 06:51:48] [WARNING] [vllm_fl.dispatch] Failed to register Reference operators: 'ReferenceBackend' object has no attribute 'moe_align_block_size'
+(Worker_TP1 pid=3727089) [2026-05-29 06:51:48] [INFO] [vllm_fl.dispatch] Registering vendor backends for current platform: cuda
+(Worker_TP1 pid=3727089) [2026-05-29 06:51:48] [INFO] [vllm_fl.dispatch.manager] OpManager initialized: 10 ops with 20 implementations
+(Worker_TP1 pid=3727089) [2026-05-29 06:51:48] [INFO] [vllm_fl.dispatch.manager] Op 'attention_backend' using 'default.flagos' (kind=flagos, vendor=None)
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:48 [weight_utils.py:851] Prefetching checkpoint files: 70% (10/13)
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:48 [weight_utils.py:851] Prefetching checkpoint files: 80% (11/13)
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:   8% Completed | 2/26 [00:00<00:09,  2.59it/s]
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:48 [weight_utils.py:851] Prefetching checkpoint files: 90% (12/13)
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:48 [weight_utils.py:851] Prefetching checkpoint files: 100% (13/13)
+(Worker_TP1 pid=3727089) INFO 05-29 06:51:48 [weight_utils.py:874] Prefetching checkpoint files into page cache started (in background)
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:48 [weight_utils.py:869] Prefetching checkpoint files into page cache finished in 1.01s
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  12% Completed | 3/26 [00:01<00:09,  2.31it/s]
+(Worker_TP1 pid=3727089) INFO 05-29 06:51:49 [weight_utils.py:851] Prefetching checkpoint files: 10% (2/13)
+(Worker_TP1 pid=3727089) INFO 05-29 06:51:49 [weight_utils.py:851] Prefetching checkpoint files: 20% (3/13)
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  15% Completed | 4/26 [00:01<00:09,  2.20it/s]
+(Worker_TP1 pid=3727089) INFO 05-29 06:51:49 [weight_utils.py:851] Prefetching checkpoint files: 30% (4/13)
+(Worker_TP1 pid=3727089) INFO 05-29 06:51:49 [weight_utils.py:851] Prefetching checkpoint files: 40% (6/13)
+(Worker_TP1 pid=3727089) INFO 05-29 06:51:49 [weight_utils.py:851] Prefetching checkpoint files: 50% (7/13)
+(Worker_TP1 pid=3727089) INFO 05-29 06:51:49 [weight_utils.py:851] Prefetching checkpoint files: 60% (8/13)
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  19% Completed | 5/26 [00:02<00:10,  2.08it/s]
+(Worker_TP1 pid=3727089) INFO 05-29 06:51:49 [weight_utils.py:851] Prefetching checkpoint files: 70% (10/13)
+(Worker_TP1 pid=3727089) INFO 05-29 06:51:49 [weight_utils.py:851] Prefetching checkpoint files: 80% (11/13)
+(Worker_TP1 pid=3727089) INFO 05-29 06:51:49 [weight_utils.py:851] Prefetching checkpoint files: 90% (12/13)
+(Worker_TP1 pid=3727089) INFO 05-29 06:51:49 [weight_utils.py:851] Prefetching checkpoint files: 100% (13/13)
+(Worker_TP1 pid=3727089) INFO 05-29 06:51:49 [weight_utils.py:869] Prefetching checkpoint files into page cache finished in 1.46s
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  23% Completed | 6/26 [00:02<00:10,  1.85it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  27% Completed | 7/26 [00:03<00:08,  2.37it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  31% Completed | 8/26 [00:03<00:07,  2.29it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  35% Completed | 9/26 [00:03<00:06,  2.51it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  38% Completed | 10/26 [00:04<00:06,  2.38it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  42% Completed | 11/26 [00:04<00:05,  2.62it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  46% Completed | 12/26 [00:05<00:05,  2.37it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  50% Completed | 13/26 [00:05<00:04,  2.67it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  54% Completed | 14/26 [00:06<00:05,  2.38it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  58% Completed | 15/26 [00:06<00:04,  2.70it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  62% Completed | 16/26 [00:06<00:04,  2.32it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  65% Completed | 17/26 [00:07<00:03,  2.84it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  69% Completed | 18/26 [00:07<00:03,  2.57it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  73% Completed | 19/26 [00:07<00:02,  2.89it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  77% Completed | 20/26 [00:08<00:02,  2.40it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  81% Completed | 21/26 [00:08<00:01,  2.72it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  85% Completed | 22/26 [00:09<00:01,  2.50it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  88% Completed | 23/26 [00:09<00:01,  2.36it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  92% Completed | 24/26 [00:10<00:00,  2.12it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards:  96% Completed | 25/26 [00:10<00:00,  2.27it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards: 100% Completed | 26/26 [00:10<00:00,  2.63it/s]
+(Worker_TP0 pid=3727088) Loading safetensors checkpoint shards: 100% Completed | 26/26 [00:10<00:00,  2.43it/s]
+(Worker_TP0 pid=3727088) 
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:58 [default_loader.py:384] Loading weights took 10.73 seconds
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:58 [unquantized.py:343] Using MoEPrepareAndFinalizeNoDPEPModular
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:59 [interface.py:606] Setting attention block size to 1056 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP0 pid=3727088) INFO 05-29 06:51:59 [interface.py:630] Padding mamba page size by 0.76% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP1 pid=3727089) INFO 05-29 06:52:01 [interface.py:606] Setting attention block size to 1056 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP1 pid=3727089) INFO 05-29 06:52:01 [interface.py:630] Padding mamba page size by 0.76% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP1 pid=3727089) [2026-05-29 06:52:07] [INFO] [vllm_fl.dispatch.manager] Op 'silu_and_mul' using 'default.flagos' (kind=flagos, vendor=None)
+(Worker_TP0 pid=3727088) [2026-05-29 06:52:07] [INFO] [vllm_fl.dispatch.manager] Op 'silu_and_mul' using 'default.flagos' (kind=flagos, vendor=None)
+(Worker_TP1 pid=3727089) [2026-05-29 06:52:07] [INFO] [vllm_fl.dispatch.manager] Op 'topk_softmax' using 'default.flagos' (kind=flagos, vendor=None)
+(Worker_TP1 pid=3727089) [2026-05-29 06:52:07] [INFO] [vllm_fl.dispatch.manager] Op 'moe_align_block_size' using 'default.flagos' (kind=flagos, vendor=None)
+(Worker_TP0 pid=3727088) [2026-05-29 06:52:07] [INFO] [vllm_fl.dispatch.manager] Op 'topk_softmax' using 'default.flagos' (kind=flagos, vendor=None)
+(Worker_TP0 pid=3727088) WARNING 05-29 06:52:07 [fused_moe.py:1091] Using default MoE config. Performance might be sub-optimal! Config file not found at /usr/local/lib/python3.10/dist-packages/vllm/model_executor/layers/fused_moe/configs/E=256,N=256,device_name=cuda.json
+(Worker_TP0 pid=3727088) [2026-05-29 06:52:07] [INFO] [vllm_fl.dispatch.manager] Op 'moe_align_block_size' using 'default.flagos' (kind=flagos, vendor=None)
+(Worker_TP1 pid=3727089) [2026-05-29 06:52:08] [INFO] [vllm_fl.dispatch.manager] Op 'invoke_fused_moe_triton_kernel' using 'default.flagos' (kind=flagos, vendor=None)
+(Worker_TP0 pid=3727088) [2026-05-29 06:52:08] [INFO] [vllm_fl.dispatch.manager] Op 'invoke_fused_moe_triton_kernel' using 'default.flagos' (kind=flagos, vendor=None)
+(Worker_TP1 pid=3727089) [2026-05-29 06:52:08] [INFO] [vllm_fl.dispatch.manager] Op 'moe_sum' using 'default.flagos' (kind=flagos, vendor=None)
+(Worker_TP0 pid=3727088) [2026-05-29 06:52:08] [INFO] [vllm_fl.dispatch.manager] Op 'moe_sum' using 'default.flagos' (kind=flagos, vendor=None)
+(EngineCore pid=3726537) INFO 05-29 06:52:11 [kv_cache_utils.py:1711] GPU KV cache size: 669,504 tokens
+(EngineCore pid=3726537) INFO 05-29 06:52:11 [kv_cache_utils.py:1716] Maximum concurrency for 8,192 tokens per request: 230.55x
+(EngineCore pid=3726537) INFO 05-29 06:52:12 [core.py:306] init engine (profile, create kv cache, warmup model) took 11.37 s
+(EngineCore pid=3726537) [transformers] `Qwen2VLImageProcessorFast` is deprecated. The `Fast` suffix for image processors has been removed; use `Qwen2VLImageProcessor` instead.
+(EngineCore pid=3726537) [transformers] The `use_fast` parameter is deprecated and will be removed in a future version. Use `backend="torchvision"` instead of `use_fast=True`, or `backend="pil"` instead of `use_fast=False`.
+(EngineCore pid=3726537) INFO 05-29 06:52:21 [vllm.py:840] Asynchronous scheduling is enabled.
+(EngineCore pid=3726537) WARNING 05-29 06:52:21 [vllm.py:896] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+(EngineCore pid=3726537) WARNING 05-29 06:52:21 [vllm.py:914] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(EngineCore pid=3726537) INFO 05-29 06:52:21 [kernel.py:205] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'])
+(EngineCore pid=3726537) INFO 05-29 06:52:21 [vllm.py:1089] Cudagraph is disabled under eager mode
+(EngineCore pid=3726537) INFO 05-29 06:52:21 [compilation.py:303] Enabled custom fusions: norm_quant, act_quant
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 39.59it/s]
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts: 100%|██████████| 1/1 [00:57<00:00, 57.74s/it, est. speed input: 0.09 toks/s, output: 1.73 toks/s]Processed prompts: 100%|██████████| 1/1 [00:57<00:00, 57.74s/it, est. speed input: 0.09 toks/s, output: 1.73 toks/s]Processed prompts: 100%|██████████| 1/1 [00:57<00:00, 57.74s/it, est. speed input: 0.09 toks/s, output: 1.73 toks/s]
+Prompt: 'Introduce yourself, please', Generated text: '.\n\n<think>\nHere\'s a thinking process:\n\n1.  **Analyze User Input:**\n   - User says: "Introduce yourself, please."\n   - This is a straightforward request for a self-introduction.\n   - I need to provide a clear, concise, and accurate description of who/what I am, my capabilities, and my purpose.\n\n2.  **Identify Key Information to Include:**\n   - Name/Identity: I am Qwen ('
+(EngineCore pid=3726537) INFO 05-29 06:53:19 [core.py:1238] Shutdown initiated (timeout=0)
+(EngineCore pid=3726537) INFO 05-29 06:53:19 [core.py:1261] Shutdown complete
+(Worker_TP0 pid=3727088) INFO 05-29 06:53:19 [multiproc_executor.py:775] Parent process exited, terminating worker queues
+(Worker_TP1 pid=3727089) INFO 05-29 06:53:19 [multiproc_executor.py:872] WorkerProc shutting down.
+(Worker_TP0 pid=3727088) INFO 05-29 06:53:19 [multiproc_executor.py:872] WorkerProc shutting down.
